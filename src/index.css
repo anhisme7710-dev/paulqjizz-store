@@ -1,0 +1,114 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: 'Outfit', system-ui, sans-serif;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.text-glow-white {
+  animation: textGlowWhite 2.5s ease-in-out infinite alternate;
+}
+
+.text-glow-color {
+  animation: textGlowColor 2.5s ease-in-out infinite alternate;
+}
+
+.animate-aesthetic-float {
+  animation: aestheticFloat 7s ease-in-out infinite;
+}
+
+.flash-glow-active {
+  animation: flashGlow 2.5s ease-in-out;
+  position: relative;
+  z-index: 10;
+}
+
+.nav-glow {
+  text-shadow: 0 0 12px rgba(59, 130, 246, 0.9);
+}
+
+.neon-card-bg {
+  background: linear-gradient(130deg, #0c0e1a, #1e1b4b, #312e81, #581c87, #0e7490, #0c0e1a);
+  background-size: 400% 400%;
+  animation: neonShift 12s ease infinite;
+}
+
+@keyframes textGlowWhite {
+  from {
+    text-shadow: 0 0 4px rgba(255, 255, 255, 0.5), 0 0 10px rgba(168, 85, 247, 0.3);
+  }
+  to {
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.9), 0 0 24px rgba(168, 85, 247, 0.8);
+  }
+}
+
+@keyframes textGlowColor {
+  from {
+    filter: drop-shadow(0 0 4px rgba(168, 85, 247, 0.5)) drop-shadow(0 0 8px rgba(236, 72, 153, 0.3));
+  }
+  to {
+    filter: drop-shadow(0 0 10px rgba(168, 85, 247, 0.9)) drop-shadow(0 0 20px rgba(236, 72, 153, 0.7));
+  }
+}
+
+@keyframes aestheticFloat {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-4px) rotate(0.1deg);
+  }
+  75% {
+    transform: translateY(4px) rotate(-0.1deg);
+  }
+}
+
+@keyframes flashGlow {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(168, 85, 247, 0);
+    outline: 2px solid transparent;
+  }
+  20%,
+  70% {
+    transform: scale(1.03);
+    box-shadow: 0 0 30px rgba(168, 85, 247, 0.85), 0 0 60px rgba(59, 130, 246, 0.6);
+    outline: 2px solid #a855f7;
+    outline-offset: 4px;
+  }
+  45% {
+    box-shadow: 0 0 40px rgba(59, 130, 246, 0.9), 0 0 80px rgba(168, 85, 247, 0.55);
+    outline-color: #3b82f6;
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 rgba(168, 85, 247, 0);
+    outline: 2px solid transparent;
+  }
+}
+
+@keyframes neonShift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
