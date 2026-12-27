@@ -1,10 +1,13 @@
 import { ChevronDown, ShieldCheck } from 'lucide-react'
 import CosmicCanvas from './CosmicCanvas.jsx'
 import { PRODUCTS, formatVND } from '../data/products.js'
-import { flashProduct, scrollToId } from '../lib/scroll.js'
+import { useApp } from '../context/AppContext.jsx'
+import { scrollToId } from '../lib/scroll.js'
 import { t } from '../i18n/vi.js'
 
 export default function Hero() {
+  const { openProductsModal } = useApp()
+
   return (
     <section
       id="home"
@@ -57,7 +60,7 @@ export default function Hero() {
             <div className="flex flex-wrap items-center gap-4">
               <button
                 type="button"
-                onClick={() => scrollToId('products')}
+                onClick={() => openProductsModal('all')}
                 className="inline-flex items-center justify-center gap-2 px-7 py-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-semibold text-base shadow-lg shadow-purple-500/25 hover:scale-105 active:scale-[0.99] transition-all duration-200"
               >
                 <span>Xem các gói</span>
@@ -107,7 +110,7 @@ export default function Hero() {
                       <button
                         key={product.id}
                         type="button"
-                        onClick={() => flashProduct(product.id)}
+                        onClick={() => openProductsModal(product.id)}
                         className="group flex items-center gap-2.5 sm:gap-3.5 p-3 sm:p-4 rounded-2xl bg-white/[0.04] border border-white/10 text-left transition-all duration-300 hover:scale-[1.05] hover:-translate-y-1 hover:bg-white/[0.08] hover:border-purple-500/70 hover:shadow-[0_0_24px_rgba(168,85,247,0.35)] focus:outline-none focus:ring-2 focus:ring-purple-500/60"
                       >
                         <img

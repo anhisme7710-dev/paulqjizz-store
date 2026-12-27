@@ -114,10 +114,7 @@ export function compressReceiptImage(file, maxDimension = 800, quality = 0.8) {
 }
 
 export function buildTelegramConfirmUrl(order) {
-  const methodLabel =
-    order.method === 'crypto'
-      ? `USDT (${order.network || 'BEP20'})`
-      : 'QR / Alipay / Bank'
+  const methodLabel = `USDT (${order.network || 'BEP20'})`
 
   const totalLabel =
     order.currency === 'USD'

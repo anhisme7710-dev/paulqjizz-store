@@ -16,13 +16,13 @@ export default function App() {
       <Navbar />
       <main>
         <Hero />
-        <Products />
         <Payment />
         <About />
         <Testimonials />
         <Contact />
       </main>
       <Footer />
+      <Products />
       <CheckoutModal />
       <LoginModal />
       <AdminPanel />

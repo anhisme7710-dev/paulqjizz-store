@@ -19,7 +19,7 @@ const LANGUAGES = [
 ]
 
 export default function Navbar() {
-  const { user, logout, setLoginOpen, setAdminOpen } = useApp()
+  const { user, logout, setLoginOpen, setAdminOpen, openProductsModal } = useApp()
 
   const [scrolled, setScrolled] = useState(false)
   const [activeSection, setActiveSection] = useState('home')
@@ -126,8 +126,12 @@ export default function Navbar() {
   }
 
   const handleNavClick = (id) => {
-    setActiveSection(id)
     setMobileMenuOpen(false)
+    if (id === 'products') {
+      openProductsModal('all')
+      return
+    }
+    setActiveSection(id)
     if (id === 'home') {
       window.scrollTo({ top: 0, behavior: 'smooth' })
     } else {

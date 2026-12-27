@@ -2,18 +2,13 @@ import { Bot, ChevronRight, CircleCheck, Send } from 'lucide-react'
 import { useApp } from '../context/AppContext.jsx'
 import { BRAND } from '../data/config.js'
 import { PRODUCTS } from '../data/products.js'
-import { flashProduct, scrollToId } from '../lib/scroll.js'
+import { scrollToId } from '../lib/scroll.js'
 
 export default function Footer() {
-  const { setLoginOpen, todayCount } = useApp()
+  const { setLoginOpen, todayCount, openProductsModal } = useApp()
 
   const handleProductClick = (productId) => {
-    const el = document.getElementById(`product-${productId}`)
-    if (el) {
-      flashProduct(productId)
-    } else {
-      scrollToId('products')
-    }
+    openProductsModal(productId)
   }
 
   return (
@@ -36,7 +31,7 @@ export default function Footer() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
             <button
               type="button"
-              onClick={() => scrollToId('products')}
+              onClick={() => openProductsModal('all')}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl bg-purple-600 hover:bg-purple-500 text-white font-semibold transition-colors shadow-lg shadow-purple-600/25"
             >
               <span>Chọn gói ngay</span>
@@ -125,16 +120,7 @@ export default function Footer() {
                   onClick={() => scrollToId('payment')}
                   className="hover:text-purple-400 transition-colors text-left"
                 >
-                  QR / Chuyển khoản
-                </button>
-              </li>
-              <li>
-                <button
-                  type="button"
-                  onClick={() => scrollToId('payment')}
-                  className="hover:text-purple-400 transition-colors text-left"
-                >
-                  Alipay
+                  Nạp USDT tự động
                 </button>
               </li>
               <li>
@@ -152,7 +138,16 @@ export default function Footer() {
                   onClick={() => scrollToId('payment')}
                   className="hover:text-purple-400 transition-colors text-left"
                 >
-                  USDT (BEP20 / ERC20)
+                  USDT (BEP20)
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => scrollToId('payment')}
+                  className="hover:text-purple-400 transition-colors text-left"
+                >
+                  USDT (ERC20)
                 </button>
               </li>
             </ul>

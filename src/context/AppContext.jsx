@@ -5,6 +5,7 @@ const AppContext = createContext(null)
 
 export function AppProvider({ children }) {
   const [user, setUserState] = useState(() => store.getUser())
+  const [productsModal, setProductsModal] = useState(null) // null | { activeTab: string }
   const [checkout, setCheckout] = useState(null) // null | { product, variantId, qty }
   const [loginOpen, setLoginOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
@@ -20,6 +21,11 @@ export function AppProvider({ children }) {
     setUserState(null)
   }, [])
 
+  const openProductsModal = useCallback((tab = 'all') => {
+    setProductsModal({ activeTab: tab })
+  }, [])
+  const closeProductsModal = useCallback(() => setProductsModal(null), [])
+
   const openCheckout = useCallback((product, variantId, qty = 1) => {
     setCheckout({ product, variantId: variantId ?? product.variants[0].id, qty })
   }, [])
@@ -32,6 +38,7 @@ export function AppProvider({ children }) {
 
   const value = {
     user, login, logout,
+    productsModal, openProductsModal, closeProductsModal,
     checkout, openCheckout, closeCheckout,
     loginOpen, setLoginOpen,
     adminOpen, setAdminOpen,

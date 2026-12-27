@@ -5,11 +5,9 @@ import {
   AlertTriangle,
   Check,
   CircleCheck,
-  Coins,
   Copy,
   Minus,
   Plus,
-  QrCode,
   Send,
   ShoppingCart,
   Tag,
@@ -21,16 +19,11 @@ import { useApp } from '../../context/AppContext.jsx'
 import {
   COUPONS,
   DEFAULT_WALLET,
-  QR_IMAGE,
-  QR_PAYLOAD,
   WALLETS,
 } from '../../data/config.js'
 import {
-  formatCNY,
   formatUSD,
-  formatVND,
   getVariant,
-  toCNY,
   toUSD,
 } from '../../data/products.js'
 import { genTrxId, saveOrder } from '../../lib/store.js'
@@ -50,7 +43,6 @@ export default function CheckoutModal() {
   const [step, setStep] = useState(1)
   const [variantId, setVariantId] = useState('')
   const [qty, setQty] = useState(1)
-  const [method, setMethod] = useState('qr') // 'qr' | 'crypto'
   const [network, setNetwork] = useState(DEFAULT_WALLET)
 
   const [useCoupon, setUseCoupon] = useState(false)
@@ -77,7 +69,6 @@ export default function CheckoutModal() {
     setStep(1)
     setVariantId(nextCheckout?.variantId ?? nextCheckout?.product?.variants?.[0]?.id ?? '')
     setQty(Math.max(1, Number(nextCheckout?.qty) || 1))
-    setMethod('qr')
     setNetwork(DEFAULT_WALLET)
     setUseCoupon(false)
     setCouponInput('')
@@ -144,7 +135,7 @@ export default function CheckoutModal() {
 
   if (!isOpen || !product || !activeVariant) return null
 
-  const isCrypto = method === 'crypto'
+  const isCrypto = true
   const unitPriceVND = activeVariant.price
   const subtotalVND = unitPriceVND * qty
   const discountVND = appliedCoupon ? Math.round(subtotalVND * appliedCoupon.rate) : 0
@@ -155,21 +146,15 @@ export default function CheckoutModal() {
   const discountUSD = toUSD(discountVND)
   const finalTotalUSD = toUSD(finalTotalVND)
 
-  // Theme tokens switching with transition-colors duration-500
-  const themeBg = isCrypto ? 'bg-[#f59e0b]' : 'bg-[#1ea1f1]'
-  const themeBgHover = isCrypto
-    ? 'bg-[#f59e0b] hover:bg-[#d97706]'
-    : 'bg-[#1ea1f1] hover:bg-[#1990da]'
-  const themeText = isCrypto ? 'text-[#f59e0b]' : 'text-[#1ea1f1]'
-  const themeSoftBg = isCrypto ? 'bg-[#f59e0b]/10' : 'bg-[#1ea1f1]/10'
+  // Theme tokens for USDT (Crypto)
+  const themeBg = 'bg-[#f59e0b]'
+  const themeBgHover = 'bg-[#f59e0b] hover:bg-[#d97706]'
+  const themeText = 'text-[#f59e0b]'
+  const themeSoftBg = 'bg-[#f59e0b]/10'
   const themeUploadBorder = errors.receipt
     ? 'border-rose-400 bg-rose-50/50'
-    : isCrypto
-      ? 'border-[#f59e0b] bg-[#f59e0b]/5 hover:bg-[#f59e0b]/10'
-      : 'border-[#1ea1f1] bg-[#1ea1f1]/5 hover:bg-[#1ea1f1]/10'
-  const themeShadow = isCrypto
-    ? 'shadow-[#f59e0b]/30'
-    : 'shadow-[#1ea1f1]/30'
+    : 'border-[#f59e0b] bg-[#f59e0b]/5 hover:bg-[#f59e0b]/10'
+  const themeShadow = 'shadow-[#f59e0b]/30'
 
   const handleApplyCoupon = () => {
     const code = couponInput.trim().toUpperCase()
@@ -266,13 +251,13 @@ export default function CheckoutModal() {
       variantId: activeVariant.id,
       variantLabel: activeVariant.label,
       qty,
-      method,
-      network: isCrypto ? selectedWallet.network : null,
+      method: 'crypto',
+      network: selectedWallet.network,
       subtotal: subtotalVND,
       discount: discountVND,
-      total: isCrypto ? finalTotalUSD : finalTotalVND,
+      total: finalTotalUSD,
       totalVnd: finalTotalVND,
-      currency: isCrypto ? 'USD' : 'VND',
+      currency: 'USD',
       coupon: appliedCoupon ? appliedCoupon.code : null,
       contact: contact.trim(),
       receipt,
@@ -295,7 +280,7 @@ export default function CheckoutModal() {
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
+      className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-sm flex items-end sm:items-center justify-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="checkout-modal-title"
@@ -333,9 +318,7 @@ export default function CheckoutModal() {
                       Xác nhận đơn hàng
                     </h2>
                     <p className="text-xs text-white/85 truncate">
-                      {isCrypto
-                        ? 'Thanh toán bằng USDT (Crypto)'
-                        : 'Thanh toán bằng QR / Alipay / Ngân hàng'}
+                      Thanh toán bằng USDT (Crypto)
                     </p>
                   </div>
                 </div>
@@ -375,20 +358,9 @@ export default function CheckoutModal() {
                     </div>
                     <p className="text-xs text-slate-500 mt-0.5">
                       Đơn giá:{' '}
-                      {isCrypto ? (
-                        <span className="font-semibold text-slate-700">
-                          {formatUSD(unitPriceUSD)} USDT
-                        </span>
-                      ) : (
-                        <>
-                          <span className="font-semibold text-slate-700">
-                            {formatVND(unitPriceVND)}
-                          </span>{' '}
-                          <span className="text-slate-400">
-                            (≈ {formatCNY(toCNY(unitPriceVND))})
-                          </span>
-                        </>
-                      )}
+                      <span className="font-semibold text-slate-700">
+                        {formatUSD(unitPriceUSD)} USDT
+                      </span>
                     </p>
                   </div>
                 </div>
@@ -415,7 +387,7 @@ export default function CheckoutModal() {
                           >
                             <div className="truncate">{v.label}</div>
                             <div className="text-[11px] font-normal opacity-80 mt-0.5">
-                              {isCrypto ? formatUSD(toUSD(v.price)) : formatVND(v.price)}
+                              {formatUSD(toUSD(v.price))} USDT
                             </div>
                           </button>
                         )
@@ -456,19 +428,14 @@ export default function CheckoutModal() {
                     <span className="text-xs text-slate-500 block">Tổng thanh toán</span>
                     {appliedCoupon && (
                       <span className="text-xs text-slate-400 line-through block">
-                        {isCrypto ? `${formatUSD(subtotalUSD)} USDT` : formatVND(subtotalVND)}
+                        {formatUSD(subtotalUSD)} USDT
                       </span>
                     )}
                     <div
                       className={`text-xl font-bold tabular-nums transition-colors duration-500 ${themeText}`}
                     >
-                      {isCrypto ? `${formatUSD(finalTotalUSD)} USDT` : formatVND(finalTotalVND)}
+                      {formatUSD(finalTotalUSD)} USDT
                     </div>
-                    {!isCrypto && (
-                      <div className="text-xs text-slate-400 tabular-nums">
-                        ≈ {formatCNY(toCNY(finalTotalVND))}
-                      </div>
-                    )}
                   </div>
                 </div>
 
@@ -479,7 +446,7 @@ export default function CheckoutModal() {
                       Mã {appliedCoupon.code} (-{Math.round(appliedCoupon.rate * 100)}%)
                     </span>
                     <span className="font-semibold tabular-nums">
-                      -{isCrypto ? formatUSD(discountUSD) : formatVND(discountVND)}
+                      -{formatUSD(discountUSD)} USDT
                     </span>
                   </div>
                 )}
@@ -488,166 +455,93 @@ export default function CheckoutModal() {
 
             {/* Checkout Body */}
             <div className="px-4 sm:px-5 pt-4 pb-6 space-y-4">
-              {/* Payment Method Cards */}
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-2">
-                  Phương thức thanh toán
-                </p>
-                <div className="grid grid-cols-2 gap-2.5">
-                  <button
-                    type="button"
-                    onClick={() => setMethod('qr')}
-                    className={`p-3 rounded-2xl border-2 text-left transition-colors duration-500 flex items-center gap-2.5 ${
-                      !isCrypto
-                        ? 'border-[#1ea1f1] bg-[#1ea1f1]/5 text-slate-900'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                    }`}
-                  >
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-500 ${
-                        !isCrypto ? 'bg-[#1ea1f1] text-white' : 'bg-slate-100 text-slate-500'
-                      }`}
-                    >
-                      <QrCode className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold leading-tight">QR / Alipay / Bank</div>
-                      <div className="text-[11px] text-slate-500 truncate mt-0.5">VND / ≈ ¥</div>
-                    </div>
-                  </button>
+              {/* USDT Payment Instructions Box with QR */}
+              <div className="rounded-2xl border border-[#f59e0b]/30 bg-[#f59e0b]/5 p-4 space-y-3 transition-colors duration-500">
+                <div className="flex items-center justify-between text-sm">
+                  <span className="text-slate-600 font-medium">Số tiền cần chuyển:</span>
+                  <span className="font-bold text-[#f59e0b] tabular-nums">
+                    {formatUSD(finalTotalUSD)} USDT
+                  </span>
+                </div>
 
-                  <button
-                    type="button"
-                    onClick={() => setMethod('crypto')}
-                    className={`p-3 rounded-2xl border-2 text-left transition-colors duration-500 flex items-center gap-2.5 ${
-                      isCrypto
-                        ? 'border-[#f59e0b] bg-[#f59e0b]/5 text-slate-900'
-                        : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'
-                    }`}
-                  >
-                    <div
-                      className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 transition-colors duration-500 ${
-                        isCrypto ? 'bg-[#f59e0b] text-white' : 'bg-slate-100 text-slate-500'
-                      }`}
+                {/* Network Pills */}
+                <div>
+                  <p className="text-xs font-medium text-slate-600 mb-1.5">Chọn mạng lưới</p>
+                  <div className="grid grid-cols-3 gap-2">
+                    {WALLETS.map((wallet) => {
+                      const active = wallet.network === selectedWallet.network
+                      return (
+                        <button
+                          key={wallet.network}
+                          type="button"
+                          onClick={() => {
+                            setNetwork(wallet.network)
+                            setCopiedWallet(false)
+                          }}
+                          className={`py-2 px-2 rounded-xl text-xs font-bold transition-colors duration-300 ${
+                            active
+                              ? 'bg-[#f59e0b] text-white shadow-sm'
+                              : 'bg-white text-slate-700 border border-amber-200 hover:border-[#f59e0b]'
+                          }`}
+                        >
+                          {wallet.network}
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
+
+                {/* Dynamic USDT QR Code */}
+                <div className="flex justify-center pt-1">
+                  <div className="p-2.5 bg-white rounded-2xl border border-amber-200 shadow-sm">
+                    <QRCodeSVG
+                      value={selectedWallet.address}
+                      size={148}
+                      level="M"
+                      includeMargin={false}
+                    />
+                  </div>
+                </div>
+
+                {/* Wallet Address + Copy */}
+                <div>
+                  <p className="text-xs text-slate-600 mb-1">
+                    Địa chỉ ví <span className="font-semibold">{selectedWallet.chain}</span>
+                  </p>
+                  <div className="flex items-center gap-2 bg-white border border-amber-200 rounded-xl px-3 py-2">
+                    <code className="font-mono text-xs text-slate-800 break-all flex-1 select-all">
+                      {selectedWallet.address}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={handleCopyWallet}
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition-colors"
                     >
-                      <Coins className="w-5 h-5" />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-xs font-bold leading-tight">USDT (Crypto)</div>
-                      <div className="text-[11px] text-slate-500 truncate mt-0.5">
-                        Thanh toán USD
-                      </div>
-                    </div>
-                  </button>
+                      {copiedWallet ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>Đã chép</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3.5 h-3.5" />
+                          <span>Sao chép</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Correct network warning */}
+                <div className="flex items-start gap-2 rounded-xl bg-amber-100/70 border border-amber-200 px-3 py-2 text-xs text-amber-900">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <span>
+                    Chỉ gửi <strong>USDT</strong> qua đúng mạng{' '}
+                    <strong>{selectedWallet.chain}</strong>. Gửi sai mạng lưới có thể dẫn đến
+                    mất tài sản.
+                  </span>
                 </div>
               </div>
-
-              {/* Payment Instructions Box */}
-              {!isCrypto ? (
-                <div className="rounded-2xl border border-[#1ea1f1]/25 bg-[#1ea1f1]/5 p-4 text-center space-y-3 transition-colors duration-500">
-                  <div className="inline-flex p-3 bg-white rounded-2xl shadow-sm border border-sky-100">
-                    {QR_IMAGE ? (
-                      <img
-                        src={QR_IMAGE}
-                        alt="Mã QR thanh toán"
-                        className="w-40 h-40 object-contain"
-                      />
-                    ) : (
-                      <QRCodeSVG
-                        value={QR_PAYLOAD}
-                        size={160}
-                        level="M"
-                        includeMargin={false}
-                      />
-                    )}
-                  </div>
-                  <div className="space-y-0.5">
-                    <p className="text-sm font-bold text-slate-900">
-                      Số tiền:{' '}
-                      <span className="text-[#1ea1f1]">{formatVND(finalTotalVND)}</span>
-                    </p>
-                    <p className="text-xs text-slate-500">
-                      Tham khảo: ≈ {formatCNY(toCNY(finalTotalVND))} • Quét mã QR rồi tải lên ảnh
-                      biên lai bên dưới
-                    </p>
-                  </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-[#f59e0b]/30 bg-[#f59e0b]/5 p-4 space-y-3 transition-colors duration-500">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600 font-medium">Số tiền cần chuyển:</span>
-                    <span className="font-bold text-[#f59e0b] tabular-nums">
-                      {formatUSD(finalTotalUSD)} USDT
-                    </span>
-                  </div>
-
-                  {/* Network Pills */}
-                  <div>
-                    <p className="text-xs font-medium text-slate-600 mb-1.5">Chọn mạng lưới</p>
-                    <div className="grid grid-cols-3 gap-2">
-                      {WALLETS.map((wallet) => {
-                        const active = wallet.network === selectedWallet.network
-                        return (
-                          <button
-                            key={wallet.network}
-                            type="button"
-                            onClick={() => {
-                              setNetwork(wallet.network)
-                              setCopiedWallet(false)
-                            }}
-                            className={`py-2 px-2 rounded-xl text-xs font-bold transition-colors duration-300 ${
-                              active
-                                ? 'bg-[#f59e0b] text-white shadow-sm'
-                                : 'bg-white text-slate-700 border border-amber-200 hover:border-[#f59e0b]'
-                            }`}
-                          >
-                            {wallet.network}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Wallet Address + Copy */}
-                  <div>
-                    <p className="text-xs text-slate-600 mb-1">
-                      Địa chỉ ví <span className="font-semibold">{selectedWallet.chain}</span>
-                    </p>
-                    <div className="flex items-center gap-2 bg-white border border-amber-200 rounded-xl px-3 py-2">
-                      <code className="font-mono text-xs text-slate-800 break-all flex-1 select-all">
-                        {selectedWallet.address}
-                      </code>
-                      <button
-                        type="button"
-                        onClick={handleCopyWallet}
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-semibold transition-colors"
-                      >
-                        {copiedWallet ? (
-                          <>
-                            <Check className="w-3.5 h-3.5 text-emerald-600" />
-                            <span>Đã chép</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span>Sao chép</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Correct network warning */}
-                  <div className="flex items-start gap-2 rounded-xl bg-amber-100/70 border border-amber-200 px-3 py-2 text-xs text-amber-900">
-                    <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                    <span>
-                      Chỉ gửi <strong>USDT</strong> qua đúng mạng{' '}
-                      <strong>{selectedWallet.chain}</strong>. Gửi sai mạng lưới có thể dẫn đến
-                      mất tài sản.
-                    </span>
-                  </div>
-                </div>
-              )}
 
               {/* Coupon Checkbox & Input */}
               <div className="space-y-2">
@@ -914,9 +808,7 @@ export default function CheckoutModal() {
                   <div className="flex justify-between gap-3">
                     <span className="text-slate-500">Phương thức</span>
                     <span className="font-medium text-slate-800 text-right">
-                      {completedOrder.method === 'crypto'
-                        ? `USDT (${completedOrder.network})`
-                        : 'QR / Alipay / Bank'}
+                      {`USDT (${completedOrder.network || DEFAULT_WALLET})`}
                     </span>
                   </div>
                   {completedOrder.coupon && (
@@ -936,9 +828,7 @@ export default function CheckoutModal() {
                   <div className="pt-2.5 border-t border-slate-200 flex justify-between items-baseline gap-3">
                     <span className="font-semibold text-slate-700">Tổng tiền</span>
                     <span className="text-lg font-bold text-emerald-600 tabular-nums text-right">
-                      {completedOrder.currency === 'USD'
-                        ? `${formatUSD(completedOrder.total)} USDT`
-                        : formatVND(completedOrder.total)}
+                      {`${formatUSD(completedOrder.total)} USDT`}
                     </span>
                   </div>
                 </div>
