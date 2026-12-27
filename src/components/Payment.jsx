@@ -120,7 +120,7 @@ export default function Payment() {
                 </div>
               </div>
 
-              <div className="flex flex-wrap gap-2 mb-4">
+              <div className="flex flex-wrap gap-2">
                 <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">
                   <ShieldCheck className="w-3.5 h-3.5" />
                   Xác thực an toàn
@@ -129,60 +129,6 @@ export default function Payment() {
                   <Zap className="w-3.5 h-3.5" />
                   Tạo QR tự động
                 </span>
-              </div>
-
-              <div className="space-y-2.5">
-                {WALLETS.map((wallet) => {
-                  const key = `left-${wallet.network}`
-                  const isCopied = copiedKey === key
-                  const isSelected = wallet.network === activeWallet.network
-                  return (
-                    <div
-                      key={wallet.network}
-                      onClick={() => setSelectedNetwork(wallet.network)}
-                      className={`flex items-center gap-2.5 sm:gap-3 bg-[#141624]/80 border rounded-xl px-3 py-2.5 transition-colors cursor-pointer ${
-                        isSelected
-                          ? 'border-[#f59e0b]/70 bg-amber-500/5'
-                          : 'border-white/10 hover:border-amber-500/40'
-                      }`}
-                    >
-                      <span className="px-2 py-0.5 rounded-md text-[11px] font-bold tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/25 shrink-0">
-                        {wallet.network}
-                      </span>
-                      <span
-                        title={wallet.address}
-                        className="font-mono text-xs sm:text-[13px] text-slate-200 truncate min-w-0 flex-1"
-                      >
-                        {wallet.address}
-                      </span>
-                      <button
-                        type="button"
-                        onClick={(e) => {
-                          e.stopPropagation()
-                          handleCopy(wallet.address, key)
-                        }}
-                        aria-label={`Sao chép địa chỉ ví ${wallet.network}`}
-                        className={`shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium transition-colors ${
-                          isCopied
-                            ? 'bg-emerald-500/20 text-emerald-300'
-                            : 'bg-white/5 hover:bg-white/15 text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        {isCopied ? (
-                          <>
-                            <Check className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">Đã chép</span>
-                          </>
-                        ) : (
-                          <>
-                            <Copy className="w-3.5 h-3.5" />
-                            <span className="hidden sm:inline">Sao chép</span>
-                          </>
-                        )}
-                      </button>
-                    </div>
-                  )
-                })}
               </div>
             </div>
 
